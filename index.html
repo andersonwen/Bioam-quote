@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BIOAM 線上報價單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f4f2; --surface:#ffffff; --surface2:#ececea; --ink:#171512; --muted:#6d675e;
+    --line:#dedbd4; --accent:#a97c3f; --accent-ink:#7d5a28; --accent-soft:#f3e8d5;
+    --dark:#171512; --dark-ink:#f5efe4; --good:#2e7d4f; --good-soft:#e2f0e6;
+    --shadow:0 18px 44px rgba(23,21,18,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121110; --surface:#1c1a17; --surface2:#262320; --ink:#f2ede3; --muted:#a89f91;
+      --line:#35312b; --accent:#d2a35e; --accent-ink:#e8c284; --accent-soft:#33291a;
+      --dark:#0c0b0a; --dark-ink:#f5efe4; --good:#7fc79a; --good-soft:#1d2f24;
+      --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 120px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    margin:18px auto 0;max-width:1120px;padding:0 18px;
+  }
+  .hero-card{
+    position:relative;overflow:hidden;border-radius:26px;background:var(--dark);color:var(--dark-ink);
+    padding:38px 34px 32px;box-shadow:var(--shadow);
+  }
+  .strands{position:absolute;inset:0;pointer-events:none;opacity:.55}
+  .strands i{position:absolute;top:-20%;height:150%;width:1px;
+    background:linear-gradient(180deg,transparent,rgba(210,163,94,.75),transparent);
+    transform:rotate(14deg);transform-origin:top}
+  .hero-inner{position:relative;max-width:640px}
+  .flag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+    letter-spacing:.14em;color:#e8c284;border:1px solid rgba(232,194,132,.45);
+    padding:7px 13px;border-radius:999px}
+  h1{font-family:"Noto Serif TC",serif;font-size:clamp(32px,6vw,54px);line-height:1.16;
+    margin:18px 0 10px;font-weight:900}
+  h1 .gold{color:#d2a35e}
+  .hero p{margin:0;color:#cfc6b4;font-size:16px;line-height:1.75}
+  .hero-rate{position:relative;display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .rate-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:16px;padding:14px 18px;min-width:170px}
+  .rate-box small{display:block;color:#b7ad99;font-size:12.5px;letter-spacing:.08em;margin-bottom:4px}
+  .rate-box strong{font-size:24px;font-weight:900}
+  .rate-box strong span{font-size:14px;font-weight:500;color:#cfc6b4}
+  .rate-box em{display:block;font-style:normal;color:#e8c284;font-size:13px;margin-top:3px;font-weight:700}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;margin-top:22px;align-items:start}
+  section.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    padding:26px 26px 28px;margin-bottom:18px}
+  .step-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .step-no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);
+    display:grid;place-items:center;font-weight:900;font-size:15px;transform:translateY(4px)}
+  h2{font-family:"Noto Serif TC",serif;font-size:23px;margin:0;font-weight:700}
+  .step-sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin:4px 0 18px 42px}
+
+  /* strands tiers */
+  .tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .tier{position:relative;border:1.5px solid var(--line);background:var(--surface);
+    border-radius:16px;padding:16px 8px 14px;text-align:center;min-height:118px;
+    transition:border-color .15s,background .15s,transform .15s}
+  .tier:hover{border-color:var(--accent)}
+  .tier[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .tier .dots{display:flex;justify-content:center;gap:3px;height:26px;align-items:flex-end;margin-bottom:9px}
+  .tier .dots i{width:3px;border-radius:2px;background:linear-gradient(180deg,var(--accent),#5c4630)}
+  .tier b{display:block;font-size:20px;font-weight:900}
+  .tier b span{font-size:13px;font-weight:500;color:var(--muted)}
+  .tier .price{display:block;margin-top:3px;font-size:15px;font-weight:700;color:var(--accent-ink)}
+  .tier .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    background:var(--good);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  @media (prefers-color-scheme: dark){.tier .tag{color:#0e1a12}}
+  .tier-note{margin:14px 0 0;font-size:14px;color:var(--muted);line-height:1.7}
+  .tier-note b{color:var(--ink)}
+
+  /* colors */
+  .colors{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .swatch{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;
+    padding:12px 6px 11px;text-align:center;min-height:104px;transition:border-color .15s,background .15s}
+  .swatch:hover{border-color:var(--accent)}
+  .swatch[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .swatch .chip{display:block;width:46px;height:46px;margin:0 auto 8px;border-radius:50%;
+    border:2px solid rgba(128,110,80,.35);position:relative;overflow:hidden}
+  .swatch .chip::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(100deg,transparent 0 3px,rgba(255,255,255,.16) 3px 4px,transparent 4px 7px)}
+  .swatch b{display:block;font-size:14px;font-weight:700}
+  .swatch small{color:var(--muted);font-size:11.5px;letter-spacing:.06em}
+  .color-picked{margin:14px 0 0;font-size:14px;color:var(--muted)}
+  .color-picked b{color:var(--accent-ink)}
+
+  /* push-back */
+  .free-banner{display:flex;gap:12px;align-items:flex-start;background:var(--good-soft);
+    border:1px solid var(--good);border-radius:16px;padding:15px 17px;margin-bottom:18px}
+  .free-banner .ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--good);
+    color:#fff;display:grid;place-items:center;font-weight:900}
+  @media (prefers-color-scheme: dark){.free-banner .ic{color:#0e1a12}}
+  .free-banner p{margin:0;font-size:14.5px;line-height:1.7}
+  .free-banner p b{font-size:15.5px}
+  .ctl-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .ctl-row:first-of-type{border-top:none}
+  .ctl-label b{display:block;font-size:16px}
+  .ctl-label small{color:var(--muted);font-size:13px;line-height:1.6;display:block;margin-top:2px;max-width:340px}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--surface2);font-size:21px;font-weight:700;line-height:1}
+  .stepper button:active{border-color:var(--accent)}
+  .stepper output{min-width:76px;text-align:center;font-size:19px;font-weight:900}
+  .stepper output span{font-size:13px;font-weight:500;color:var(--muted)}
+  .range-wrap{min-width:min(320px,100%);flex:1;max-width:360px}
+  .range-val{text-align:right;font-size:19px;font-weight:900;margin-bottom:6px}
+  .range-val span{font-size:13px;font-weight:500;color:var(--muted)}
+  input[type=range]{width:100%;height:40px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .range-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:-4px}
+  .push-math{background:var(--surface2);border-radius:14px;padding:14px 17px;font-size:14.5px;
+    line-height:1.85;margin-top:6px}
+  .push-math b{color:var(--accent-ink)}
+  .push-math .free{color:var(--good);font-weight:700}
+
+  /* summary */
+  .summary{position:sticky;top:18px;background:var(--surface);border:1px solid var(--line);
+    border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+  .summary h2{font-size:20px;margin-bottom:4px}
+  .summary .date{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .line-item{display:flex;justify-content:space-between;gap:14px;padding:12px 0;
+    border-top:1px dashed var(--line);font-size:15px;line-height:1.55}
+  .line-item .what b{display:block}
+  .line-item .what small{color:var(--muted);font-size:13px}
+  .line-item .amt{font-weight:700;white-space:nowrap;text-align:right}
+  .line-item .amt.free{color:var(--good)}
+  .total-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    margin-top:16px;padding-top:18px;border-top:2px solid var(--ink)}
+  .total-row .lbl{font-weight:900;font-size:16px}
+  .total-row .lbl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .total-amt{font-family:"Noto Serif TC",serif;font-size:38px;font-weight:900;color:var(--accent-ink);
+    white-space:nowrap}
+  .total-amt span{font-size:16px}
+  .actions{display:grid;gap:10px;margin-top:20px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+    border-radius:14px;font-weight:700;font-size:15.5px;text-decoration:none;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);padding:10px 16px;text-align:center}
+  .btn.primary{background:#06c755;border-color:#06c755;color:#fff}
+  .btn:active{transform:translateY(1px)}
+  .copied{display:none;text-align:center;color:var(--good);font-weight:700;font-size:14px}
+  .copied.show{display:block}
+  .notes{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.8}
+  .notes li{margin-bottom:4px}
+  .notes ul{margin:0;padding-left:18px}
+
+  /* price table */
+  .table-card{overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:12px 8px;text-align:right;border-top:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{border-top:none;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.05em}
+  tbody tr.hl td{background:var(--accent-soft);font-weight:700}
+  td .free-tag{color:var(--good);font-weight:700;font-size:13px}
+
+  /* mobile sticky total */
+  .mobile-bar{display:none}
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr}
+    .summary{position:static}
+    .tiers{grid-template-columns:repeat(3,1fr)}
+    .colors{grid-template-columns:repeat(3,1fr)}
+    .hero-card{padding:30px 22px 26px}
+    section.card{padding:22px 18px 24px}
+    .step-sub{margin-left:0}
+    .mobile-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      background:var(--surface);border-top:1px solid var(--line);
+      padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      box-shadow:0 -10px 30px rgba(0,0,0,.12);
+    }
+    .mobile-bar small{display:block;color:var(--muted);font-size:12px}
+    .mobile-bar .m-total{font-family:"Noto Serif TC",serif;font-size:27px;font-weight:900;color:var(--accent-ink);line-height:1.15}
+    .mobile-bar a{background:#06c755;color:#fff;text-decoration:none;font-weight:700;
+      border-radius:12px;padding:13px 18px;min-height:48px;display:flex;align-items:center;white-space:nowrap}
+  }
+  @media (max-width:430px){
+    .tiers{grid-template-columns:repeat(2,1fr)}
+    .tier:last-child{grid-column:span 2}
+    .colors{grid-template-columns:repeat(2,1fr)}
+  }
+  @media print{
+    .mobile-bar,.actions{display:none!important}
+    body{background:#fff}
+    .layout{grid-template-columns:1fr}
+    .summary{position:static;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-card">
+    <div class="strands" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <span class="flag">🇯🇵 日本輕增髮 BIOAM</span>
+      <h1>操作技術費用<br><span class="gold">線上報價單</span></h1>
+      <p>選根數、挑髮色、加上回推維護，合計金額即時算給你看。實際配置會先評估原生髮支撐力與分區，再確認最終方案。</p>
+      <div class="hero-rate">
+        <div class="rate-box">
+          <small>操作技術費用</small>
+          <strong>NT$1,680 <span>／ 每 100 根</span></strong>
+        </div>
+        <div class="rate-box">
+          <small>回推維護</small>
+          <strong>NT$600–1,200 <span>／ 次起</span></strong>
+          <em>做滿 1,000 根，免費回推 1 次</em>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <main>
+      <!-- Step 1 -->
+      <section class="card" aria-labelledby="s1">
+        <div class="step-head"><span class="step-no">1</span><h2 id="s1">選擇根數</h2></div>
+        <p class="step-sub">每 100 根 NT$1,680，依需求範圍選擇。根數越多，覆蓋與蓬鬆感越完整。</p>
+        <div class="tiers" id="tiers" role="group" aria-label="根數方案"></div>
+        <p class="tier-note" id="tierNote"></p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card" aria-labelledby="s2">
+        <div class="step-head"><span class="step-no">2</span><h2 id="s2">選擇髮色（共 10 種）</h2></div>
+        <p class="step-sub">可複選混色，貼近原生髮色最自然。實際色號以現場髮色比對為準，選色不另外收費。</p>
+        <div class="colors" id="colors" role="group" aria-label="髮色"></div>
+        <p class="color-picked" id="colorPicked"></p>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="card" aria-labelledby="s3">
+        <div class="step-head"><span class="step-no">3</span><h2 id="s3">回推維護方案</h2></div>
+        <p class="step-sub">頭髮長長後，把結推回髮根，同一批髮絲繼續用。約每 4–6 週回推一次，依回推範圍計費。</p>
+
+        <div class="free-banner">
+          <span class="ic" aria-hidden="true">✓</span>
+          <p><b>1,000 根方案：免費回推 1 次。</b><br>
+          後續每次 NT$600–1,200 起，按回推範圍計費（範圍越大、單次費用越高）。</p>
+        </div>
+
+        <div class="ctl-row">
+          <div class="ctl-label">
+            <b>預估回推次數</b>
+            <small>先估想維護幾次，之後可再調整；選 0 次則不計入合計。</small>
+          </div>
+          <div class="stepper">
+            <button type="button" id="pushMinus" aria-label="減少回推次數">−</button>
+            <output id="pushOut">1 <span>次</span></output>
+            <button type="button" id="pushPlus" aria-label="增加回推次數">＋</button>
+          </div>
+        </div>
+
+        <div class="ctl-row">
+          <div class="ctl-label">
+            <b>回推範圍（單次預估）</b>
+            <small>小範圍約 NT$600 起，大範圍至 NT$1,200；拖動估算，實際依現場範圍確認。</small>
+          </div>
+          <div class="range-wrap">
+            <div class="range-val" id="rangeVal">NT$900 <span>／ 次</span></div>
+            <input type="range" id="rangeInput" min="600" max="1200" step="100" value="900"
+                   aria-label="回推單次預估金額">
+            <div class="range-ends"><span>小範圍 $600 起</span><span>大範圍至 $1,200</span></div>
+          </div>
+        </div>
+
+        <div class="push-math" id="pushMath"></div>
+      </section>
+
+      <!-- Price table -->
+      <section class="card table-card" aria-labelledby="s4">
+        <div class="step-head"><span class="step-no">≡</span><h2 id="s4">費用一覽表</h2></div>
+        <p class="step-sub">操作技術費用依根數計算，回推另計。</p>
+        <table>
+          <thead>
+            <tr><th>根數</th><th>操作技術費用</th><th>回推優惠</th></tr>
+          </thead>
+          <tbody id="priceTable"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Summary -->
+    <aside class="summary" aria-labelledby="sumTitle">
+      <h2 id="sumTitle">報價明細</h2>
+      <div class="date" id="quoteDate"></div>
+      <div id="lineItems"></div>
+      <div class="total-row">
+        <div class="lbl">合計金額<small>操作費 ＋ 回推預估</small></div>
+        <div class="total-amt"><span>NT$</span><span id="totalAmt">0</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://lin.ee/RDc1IIv" target="_blank" rel="noopener">加 LINE 諮詢・預約評估</a>
+        <button class="btn" type="button" id="copyBtn">複製這份報價</button>
+        <div class="copied" id="copiedMsg" role="status">已複製，可直接貼到 LINE 傳送</div>
+      </div>
+      <div class="notes">
+        <ul>
+          <li>髮色共 10 種可混選，實際色號以現場比對原生髮色為準。</li>
+          <li>回推約每 4–6 週一次；1,000 根方案含免費回推 1 次，後續每次 NT$600–1,200 起，按範圍計費。</li>
+          <li>最終根數與配置依原生髮支撐力、施作範圍評估後確認，金額以現場確認為準。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <div>
+    <small id="mobileDetail">合計金額</small>
+    <div class="m-total" id="mobileTotal">NT$0</div>
+  </div>
+  <a href="https://lin.ee/RDc1IIv" target="_blank" rel="noopener">LINE 諮詢</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PER_100 = 1680;
+  var TIERS = [100,200,300,500,1000];
+  var TIER_DESC = {
+    100:"局部補強、初次體驗",
+    200:"小範圍加密",
+    300:"分線與頭頂常見選擇",
+    500:"大範圍覆蓋、蓬鬆感明顯",
+    1000:"完整配置，含免費回推 1 次"
+  };
+  var COLORS = [
+    {name:"自然黑",   code:"NB-n",  c1:"#2b2622", c2:"#0f0d0b"},
+    {name:"深棕",     code:"2N-n",  c1:"#3a2c22", c2:"#1c130d"},
+    {name:"淺棕",     code:"4N-n",  c1:"#6b4a2f", c2:"#402a17"},
+    {name:"灰棕",     code:"6A-n",  c1:"#7a6a58", c2:"#4a3e30"},
+    {name:"霧棕",     code:"8M-n",  c1:"#8a7358", c2:"#5a4630"},
+    {name:"超淺棕",   code:"10N-n", c1:"#b08d5f", c2:"#7d5f38"},
+    {name:"淺灰棕",   code:"12A-n", c1:"#a89a86", c2:"#71634f"},
+    {name:"銀灰",     code:"18S-n", c1:"#c9c9c7", c2:"#8f8f8c"},
+    {name:"橘棕",     code:"60R-n", c1:"#a85a2e", c2:"#6e3717"},
+    {name:"紅棕",     code:"5R-n",  c1:"#7a3a28", c2:"#4a2013"}
+  ];
+
+  var state = { strands: 500, colors: ["深棕"], push: 1, perPush: 900 };
+  var COLOR_CODE = {};
+  COLORS.forEach(function(c){ COLOR_CODE[c.name] = c.code; });
+  function colorList(){
+    return state.colors.map(function(n){ return n + " " + COLOR_CODE[n]; }).join("、");
+  }
+
+  function fmt(n){ return n.toLocaleString("zh-TW"); }
+  function $(id){ return document.getElementById(id); }
+
+  /* decorative strands */
+  var strandsBox = document.querySelector(".strands");
+  for (var i=0;i<26;i++){
+    var s=document.createElement("i");
+    s.style.left=(i*4.1+((i*37)%3))+"%";
+    s.style.opacity=(0.25+((i*53)%60)/100).toFixed(2);
+    strandsBox.appendChild(s);
+  }
+
+  /* tiers */
+  var tiersEl=$("tiers");
+  TIERS.forEach(function(n){
+    var b=document.createElement("button");
+    b.type="button"; b.className="tier"; b.dataset.n=n;
+    b.setAttribute("aria-pressed", n===state.strands ? "true":"false");
+    var bars = n===100?3 : n===200?4 : n===300?5 : n===500?7 : 9;
+    var dots="";
+    for(var j=0;j<bars;j++){
+      var h=10+Math.round(14*Math.sin((j+1)/(bars+1)*Math.PI));
+      dots+='<i style="height:'+h+'px"></i>';
+    }
+    b.innerHTML=(n===1000?'<span class="tag">免費回推 1 次</span>':"")
+      +'<span class="dots" aria-hidden="true">'+dots+'</span>'
+      +"<b>"+fmt(n)+" <span>根</span></b>"
+      +'<span class="price">NT$'+fmt(n/100*PER_100)+"</span>";
+    b.addEventListener("click",function(){ state.strands=n; render(); });
+    tiersEl.appendChild(b);
+  });
+
+  /* colors */
+  var colorsEl=$("colors");
+  COLORS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="swatch"; b.dataset.name=c.name;
+    b.setAttribute("aria-pressed", state.colors.indexOf(c.name)>=0 ? "true":"false");
+    b.innerHTML='<span class="chip" style="background:linear-gradient(145deg,'+c.c1+","+c.c2+')"></span>'
+      +"<b>"+c.name+"</b><small>色號 "+c.code+"</small>";
+    b.addEventListener("click",function(){
+      var idx=state.colors.indexOf(c.name);
+      if(idx>=0){ if(state.colors.length>1) state.colors.splice(idx,1); }
+      else state.colors.push(c.name);
+      render();
+    });
+    colorsEl.appendChild(b);
+  });
+
+  /* push controls */
+  $("pushMinus").addEventListener("click",function(){
+    if(state.push>0){ state.push--; render(); }
+  });
+  $("pushPlus").addEventListener("click",function(){
+    if(state.push<12){ state.push++; render(); }
+  });
+  $("rangeInput").addEventListener("input",function(e){
+    state.perPush=parseInt(e.target.value,10); render();
+  });
+
+  function calc(){
+    var op = state.strands/100*PER_100;
+    var free = state.strands>=1000 ? 1 : 0;
+    var freeUsed = Math.min(free, state.push);
+    var paid = Math.max(0, state.push-free);
+    var pushCost = paid*state.perPush;
+    return {op:op, free:free, freeUsed:freeUsed, paid:paid,
+            pushCost:pushCost, total:op+pushCost};
+  }
+
+  function render(){
+    var r=calc();
+
+    Array.prototype.forEach.call(tiersEl.children,function(b){
+      b.setAttribute("aria-pressed", parseInt(b.dataset.n,10)===state.strands ? "true":"false");
+    });
+    $("tierNote").innerHTML="目前選擇 <b>"+fmt(state.strands)+" 根</b>（"+TIER_DESC[state.strands]
+      +"），操作技術費用 <b>NT$"+fmt(r.op)+"</b>"
+      +(r.free ? "，並含 <b>免費回推 1 次</b>。" : "。");
+
+    Array.prototype.forEach.call(colorsEl.children,function(b){
+      b.setAttribute("aria-pressed", state.colors.indexOf(b.dataset.name)>=0 ? "true":"false");
+    });
+    $("colorPicked").innerHTML="已選髮色：<b>"+colorList()+"</b>"
+      +(state.colors.length>1 ? "（混色配置）" : "");
+
+    $("pushOut").innerHTML=state.push+" <span>次</span>";
+    $("rangeVal").innerHTML="NT$"+fmt(state.perPush)+" <span>／ 次</span>";
+
+    var pm;
+    if(state.push===0){
+      pm="不預估回推次數，合計只計操作技術費用 <b>NT$"+fmt(r.op)+"</b>。"
+        +(r.free ? ' <span class="free">1,000 根方案仍保留免費回推 1 次。</span>' : "");
+    }else{
+      pm="回推共 <b>"+state.push+" 次</b>："
+        +(r.freeUsed ? '<span class="free">第 1 次免費（1,000 根方案贈送）</span>' : "無免費次數")
+        +(r.paid ? "，付費 <b>"+r.paid+" 次 × NT$"+fmt(state.perPush)+" = NT$"+fmt(r.pushCost)+"</b>。" : "，回推費用 <b>NT$0</b>。");
+    }
+    $("pushMath").innerHTML=pm;
+
+    /* price table */
+    $("priceTable").innerHTML=TIERS.map(function(n){
+      return '<tr class="'+(n===state.strands?"hl":"")+'"><td>'+fmt(n)+' 根</td>'
+        +"<td>NT$"+fmt(n/100*PER_100)+"</td>"
+        +"<td>"+(n>=1000?'<span class="free-tag">免費回推 1 次</span>':"—")+"</td></tr>";
+    }).join("");
+
+    /* summary */
+    var items="";
+    items+='<div class="line-item"><div class="what"><b>操作技術費用</b>'
+      +"<small>"+fmt(state.strands)+" 根 × NT$"+fmt(PER_100)+"／100 根</small></div>"
+      +'<div class="amt">NT$'+fmt(r.op)+"</div></div>";
+    items+='<div class="line-item"><div class="what"><b>髮色</b>'
+      +"<small>"+colorList()+"（10 種可混選）</small></div>"
+      +'<div class="amt">不另收費</div></div>';
+    if(state.push>0){
+      if(r.freeUsed){
+        items+='<div class="line-item"><div class="what"><b>回推維護（贈送）</b>'
+          +"<small>1,000 根方案免費 1 次</small></div>"
+          +'<div class="amt free">NT$0</div></div>';
+      }
+      if(r.paid){
+        items+='<div class="line-item"><div class="what"><b>回推維護</b>'
+          +"<small>"+r.paid+" 次 × NT$"+fmt(state.perPush)+"／次（按範圍 $600–1,200 起）</small></div>"
+          +'<div class="amt">NT$'+fmt(r.pushCost)+"</div></div>";
+      }
+    }else{
+      items+='<div class="line-item"><div class="what"><b>回推維護</b>'
+        +"<small>"+(r.free?"含免費 1 次，後續 $600–1,200 起／次":"每次 $600–1,200 起，按範圍")+"</small></div>"
+        +'<div class="amt">未計入</div></div>';
+    }
+    $("lineItems").innerHTML=items;
+    $("totalAmt").textContent=fmt(r.total);
+    $("mobileTotal").textContent="NT$"+fmt(r.total);
+    $("mobileDetail").textContent=fmt(state.strands)+" 根・"+colorList()
+      +(state.push? "・回推 "+state.push+" 次":"");
+  }
+
+  var today=new Date();
+  $("quoteDate").textContent="報價日期："+today.getFullYear()+"/"
+    +(today.getMonth()+1)+"/"+today.getDate()+"　・　日本輕增髮 BIOAM";
+
+  $("copyBtn").addEventListener("click",function(){
+    var r=calc();
+    var lines=[
+      "🇯🇵 日本輕增髮 BIOAM 線上報價單",
+      "——————————",
+      "根數："+fmt(state.strands)+" 根",
+      "操作技術費用：NT$"+fmt(r.op)+"（每 100 根 NT$"+fmt(PER_100)+"）",
+      "髮色："+colorList()+"（共 10 種可混選，實際色號現場比對）"
+    ];
+    if(state.push>0){
+      lines.push("回推維護：共 "+state.push+" 次"
+        +(r.freeUsed?"，含免費 1 次":"")
+        +(r.paid?"，付費 "+r.paid+" 次 × NT$"+fmt(state.perPush)+" = NT$"+fmt(r.pushCost):""));
+    }else{
+      lines.push("回推維護："+(r.free?"含免費 1 次，":"")+"後續每次 NT$600–1,200 起，按範圍計費");
+    }
+    lines.push("——————————");
+    lines.push("合計金額：NT$"+fmt(r.total));
+    lines.push("（最終根數與配置依原生髮評估後確認）");
+    var text=lines.join("\n");
+    function done(){
+      var m=$("copiedMsg"); m.classList.add("show");
+      setTimeout(function(){ m.classList.remove("show"); },2600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    }else{ fallback(); }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
